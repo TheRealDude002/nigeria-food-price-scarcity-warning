@@ -28,6 +28,11 @@ official and humanitarian price data.
      86% of the time, one month ahead.
    - **Robustness:** holds up with missing inputs, noisy prices and a stale model.
    - **Leak check:** a model trained on shuffled targets does no better than chance.
+6. **Calm-month fix** ([`shrink.md`](data/processed/shrink.md)): forecasts are pulled toward "no change" by a factor
+   learned only from earlier years.
+   - **2023–26 test:** the price forecast is now significantly better than "no change" at 1–2 months ahead. The gain
+     is small, about 0.1–0.3 points of error.
+   - **3 months ahead:** the result is borderline.
 
 The full design, data notes and decisions are in [`PLAN.md`](PLAN.md).
 
@@ -40,6 +45,7 @@ set PYTHONPATH=src
 python -m fpw.etl       # raw downloads -> data/processed/prices_monthly.parquet
 python -m fpw.alerts    # -> alps.parquet, alerts.md
 python -m fpw.backtest  # -> backtest.md (~30 min)
+python -m fpw.shrink    # -> shrink.md, shrink_params.json
 python -m fpw.forecast  # -> forecasts.md
 python -m fpw.stress    # -> stress.md (~10 min)
 pytest

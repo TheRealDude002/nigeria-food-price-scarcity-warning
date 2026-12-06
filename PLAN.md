@@ -281,7 +281,13 @@ Output: a point forecast plus a **prediction interval** (quantile regression at 
 - **Coverage is average, not conditional.** The 80% bands cover 94% of calm months but only 11–25% of shocks above 30%.
 - **Robust to damaged inputs.** Losing the FX/CPI data, the last-year data or the ALPS inputs costs at most 3%. A stale model trained only to 2020 loses 1–2%. Under ±5% noise in reported prices it degrades less than no change does.
 - **No leak found.** A model trained on shuffled targets scores the same as no change (6.6%).
-- **Next fix:** shrink forecasts toward zero in calm conditions, or blend with no change. Report the warning metrics (§5.5a), not price accuracy, as the headline.
+- **Calm-month fix applied** (`python -m fpw.shrink` → `shrink.md`). The model's forecast change is multiplied by 0.55 / 0.40 / 0.35 at h = 1 / 2 / 3. Each year's factor is fitted only on earlier years. Plain scaling was picked on 2020–22, ahead of a dead-zone threshold and a phase × band-width version.
+  - **Untouched 2023+ test:** the fixed forecast is now significantly better than no change at h = 1–2 (DM t 2.55 / 2.67 rolling, 2.66 / 3.17 frozen holdout). At h = 3 it is borderline (t 1.85 rolling, 2.98 frozen).
+  - **Size of the gain:** small, 0.1–0.3 percentage points of MAE.
+  - **Calm months:** the error now matches no change at h = 1 (1.8%), against 2.0% before.
+  - **Early warning:** unchanged or slightly better (F1 0.89 / 0.82 / 0.78).
+  - **Over 2020–22 at h = 3:** even the fixed model is worse than no change, so the 3-month price forecast is the weakest output.
+  - **Headline:** report early warning, not price accuracy.
 
 ### 5.5 Dashboard (mobile-first)
 

@@ -77,3 +77,18 @@ def test_projected_alps_is_gap_over_se():
     df = pd.DataFrame({"base_gap_2": [0.1, -0.2], "base_se_2": [0.05, 0.1]})
     got = models.projected_alps(df, pd.Series([0.2, -0.2]), 2)
     assert list(got.round(6)) == [2.0, 0.0]
+
+
+def test_shrink_fit_and_apply():
+    from fpw import shrink
+    rng = np.random.default_rng(1)
+    f = rng.normal(0, 0.1, 5000)
+    p = pd.DataFrame({"lgbm": f, "actual": 0.5 * f + rng.normal(0, 0.01, 5000), "q10": f - 0.1,
+                      "q90": f + 0.1, "phase": "Normal"})
+    prm = shrink.fit("scale", p)
+    assert prm["s"] == pytest.approx(0.5, abs=0.05)
+    assert np.allclose(shrink.apply("scale", prm, p), prm["s"] * f)
+    t = shrink.apply("threshold", {"c": 0.05}, pd.DataFrame({"lgbm": [0.02, -0.08, 0.2]}))
+    assert list(t.round(6)) == [0.0, -0.03, 0.15]
+    b = shrink.fit("bucket", p)
+    assert set(b["by"].values()) <= set(shrink.S_GRID)
