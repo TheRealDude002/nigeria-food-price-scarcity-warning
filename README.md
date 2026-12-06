@@ -3,7 +3,7 @@
 Flags food price spikes across Nigeria early: by state, geopolitical zone and market. It uses seven years and more of
 official and humanitarian price data.
 
-**Status:** data pipeline ✅ · price-spike alerts (ALPS) ✅ · forecasting 🚧 · dashboard ⏳
+**Status:** data pipeline ✅ · price-spike alerts (ALPS) ✅ · forecasting + backtest ✅ · dashboard ⏳
 
 ## What it does
 
@@ -13,8 +13,16 @@ official and humanitarian price data.
 2. **Alerts**: WFP's Alert for Price Spikes (ALPS) method on inflation-adjusted prices. Each month is compared with a
    baseline fitted only on earlier months, so a crisis can't hide itself. Every series-month gets a
    Normal / Stress / Alert / Crisis rating. See [`data/processed/alerts.md`](data/processed/alerts.md).
-3. **Forecasts**: prices 1–3 months ahead, with projected alert levels and a backtest that trains on the past and
-   checks against what really happened.
+3. **Forecasts**: one global LightGBM model gives prices 1–3 months ahead with calibrated 80% ranges, turned into
+   projected alert levels ([`forecasts.md`](data/processed/forecasts.md)).
+4. **Backtest**: train on the past, forecast what came next and compare with what happened. This covers 439k forecasts
+   since 2019, plus a model frozen at Jan 2023 and tested on the 2023–24 shocks
+   ([`backtest.md`](data/processed/backtest.md)).
+   - **New alerts:** 92% were flagged at least a month ahead (mean lead 2.5 months).
+   - **Early warning:** the median forecast beats "today's alert persists" at every horizon (F1 0.88 vs 0.84 at one
+     month ahead).
+   - **Plain price accuracy:** the model only ties "no change" in the rolling test. It beats it by 2–5% in the 2023–24
+     holdout.
 
 The full design, data notes and decisions are in [`PLAN.md`](PLAN.md).
 
@@ -23,8 +31,11 @@ The full design, data notes and decisions are in [`PLAN.md`](PLAN.md).
 ```
 python -m venv .venv && .venv\Scripts\activate
 pip install pandas pyarrow openpyxl numpy statsmodels lightgbm pytest
+set PYTHONPATH=src
 python -m fpw.etl       # raw downloads -> data/processed/prices_monthly.parquet
 python -m fpw.alerts    # -> alps.parquet, alerts.md
+python -m fpw.backtest  # -> backtest.md (~30 min)
+python -m fpw.forecast  # -> forecasts.md
 pytest
 ```
 

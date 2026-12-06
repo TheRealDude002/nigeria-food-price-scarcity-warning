@@ -81,3 +81,24 @@ def test_cpi_year_wraps_when_year_cell_missing():
     s = _cpi_table1(wb)
     assert s.index.max() == pd.Timestamp("2024-01-01") and s.iloc[-1] == 30.0
     assert len(s) == 13
+
+
+def _series_frame(y):
+    n = len(y)
+    return pd.DataFrame({"source": "wfp", "level": "market", "zone": None, "state": "Yobe", "lga": None,
+                         "market": "Nguru", "item": "Milk (powder)", "price_type": "retail",
+                         "unit_raw": "KG", "date": pd.date_range("2018-01-01", periods=n, freq="MS"),
+                         "log_real": y})
+
+
+def test_persistent_unit_jump_starts_a_new_segment():
+    y = np.r_[np.full(20, 1.0), np.full(20, 1.0 + np.log(25))]
+    seg, spike = alps._segments(_series_frame(y))
+    assert list(seg) == [0] * 20 + [1] * 20 and not spike.any()
+
+
+def test_one_month_spike_does_not_split_but_is_flagged():
+    y = np.full(30, 1.0)
+    y[15] += np.log(25)
+    seg, spike = alps._segments(_series_frame(y))
+    assert set(seg) == {0} and list(np.flatnonzero(spike)) == [15]

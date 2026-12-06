@@ -1,6 +1,6 @@
 # Food Price Early Warning — Nigeria
 
-**Status:** ETL built (6 Dec 2026). Run with `PYTHONPATH=src .venv/Scripts/python -m fpw.etl`, which writes `data/processed/prices_monthly.parquet`, `prices_weekly.parquet` and `coverage.md`. Tests: `.venv/Scripts/python -m pytest`. **Alerts (M2) built the same day:** `PYTHONPATH=src .venv/Scripts/python -m fpw.alerts` writes `alps.parquet`, `alps_series.parquet`, `cpi.parquet`, `fx.parquet` and `alerts.md` (event check and current status). Forecasting and the dashboard are next.
+**Status:** ETL built (6 Dec 2026). Run with `PYTHONPATH=src .venv/Scripts/python -m fpw.etl`, which writes `data/processed/prices_monthly.parquet`, `prices_weekly.parquet` and `coverage.md`. Tests: `.venv/Scripts/python -m pytest`. **Alerts (M2) built the same day:** `PYTHONPATH=src .venv/Scripts/python -m fpw.alerts` writes `alps.parquet`, `alps_series.parquet`, `cpi.parquet`, `fx.parquet` and `alerts.md` (event check and current status). **Forecasting (M3/M4) built:** `python -m fpw.backtest` (≈30 min) writes `backtest.md`; `python -m fpw.forecast` writes `forecasts.md` / `forecasts.parquet` (current outlook). See §5.5a for results. The dashboard is next.
 
 **Alert method as built (changes to WFP's ALPS, each tested in `tests/test_alps.py`):**
 - Log real prices: naira ÷ NBS headline CPI, with the Nov 2009 base chained onto the 2024 base over their 2023–24 overlap. Inflation rates match NBS's published figures (34.8% y/y, Dec 2024).
@@ -259,6 +259,20 @@ Output: a point forecast plus a **prediction interval** (quantile regression at 
 - **Early-warning metrics** (the ones that matter): for "will this market be in Alert or worse 2 months from now?" → precision, recall, F1, and **average lead time** before the observed Alert.
 - **Real events to check against:** the 2016 devaluation spike, 2020 COVID, 2022 global price shock, 2023–24 subsidy removal and devaluation. The system should have flagged these early.
 - **Error breakdowns** by market, food and season, plus a list of the cases where it failed, published with the results.
+
+### 5.5a What the backtest found (built 6 Dec 2026)
+
+**As built:** features as listed in §5.3 except rainfall and petrol (not yet downloaded). Added: last year's price move over the same months, the ALPS baseline gap, and same-month median moves of the same food and of all foods. One global LightGBM per horizon, with quantiles 10/50/90. Rolling origin retrains every January from 2019; the holdout trains once on data before Jan 2023. The 80% bands are calibrated by a widening factor learned only from earlier years' errors (1.1×, 1.3× and 1.35× at h = 1, 2, 3).
+
+**Data fixes the backtest forced:** a >4× price move that persists now starts a new series segment (unit or pack changes, e.g. WFP milk powder jumping 25×). An unconfirmed >4× jump is flagged as an outlier. Next to gaps the Hampel filter missed these.
+
+**Results (rolling origin, 439k forecasts):**
+- **Price accuracy.** LightGBM's MAE is 5.1 / 7.8 / 10.0% at 1 / 2 / 3 months. Seasonal naive is far worse (0.25–0.49×), so the M4 target "MASE < 1 vs seasonal naive" is met. Against the **naive** forecast (no change) it is only a tie: 0.99 / 1.02 / 1.04. On the 2023+ holdout it beats naive by 2–5%. Real food prices month to month are close to a random walk, which is normal for price data.
+- **Early warning is where the model earns its place.** At h = 1/2/3 the median forecast reaches F1 0.88 / 0.81 / 0.76, against 0.84 / 0.77 / 0.72 for persistence. It catches 37–44% of *new* alerts, versus 0–29% for persistence. The risk-of-Alert rule (raw 90th percentile) catches 79–81% of new alerts at precision 0.56–0.69. 92% of new alerts were flagged at least 1 month ahead, with a mean lead of 2.5 months; in the 2022 shock, 87% were flagged 3 months ahead.
+- **Interval coverage.** The calibrated bands cover 78–80%; the raw bands covered 69–78%. The frozen holdout reaches only 71–78%, because the 2023–24 shocks were bigger than anything in its training data.
+- **Biggest misses** are one-month swings in WFP perishables (bananas, spinach, onions), which no model foresaw.
+
+**Known leak, small:** the ETL's Hampel outlier filter uses a centred window (months t+1 and t+2). That only affects which months are excluded from training and scoring, not any feature value.
 
 ### 5.5 Dashboard (mobile-first)
 

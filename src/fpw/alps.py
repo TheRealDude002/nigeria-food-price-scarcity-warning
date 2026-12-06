@@ -13,7 +13,8 @@ Our changes:
     spike can't pull its own baseline up (WFP warns about this);
   * known structural breaks enter as level shifts only once 12 months of post-break data
     exist, so the shock itself is still flagged while it happens;
-  * months flagged as outliers are scored but not used to fit the baseline.
+  * months flagged as outliers are scored but not used to fit the baseline;
+  * a series is split where its price jumps more than 4x and stays (a unit change).
 We also keep WFP's standard in-sample version (one fit on the whole series) for comparison.
 """
 
@@ -34,6 +35,7 @@ PHASES = ["Normal", "Stress", "Alert", "Crisis"]
 CUTS = [0.25, 1.0, 2.0]
 
 SERIES_COLS = ["source", "level", "zone", "state", "lga", "market", "item", "price_type", "unit_raw"]
+UNIT_JUMP = np.log(4)   # a >4x move that persists is a unit/pack change, not a price move
 
 
 def phase(score: np.ndarray | pd.Series) -> np.ndarray:
@@ -60,8 +62,40 @@ def build_series(monthly: pd.DataFrame, cpi: pd.DataFrame) -> pd.DataFrame:
     df["outlier"] = df["note"].fillna("").str.contains("outlier")
     # if two rows land on one series-month (e.g. two NBS items mapped to one standard item), keep the first
     df = df.sort_values([*SERIES_COLS, "date"]).drop_duplicates([*SERIES_COLS, "date"])
-    df["series_id"] = df.groupby(SERIES_COLS, dropna=False, sort=False).ngroup()
+    df["segment"], spike = _segments(df)
+    df["outlier"] |= spike
+    df["series_id"] = df.groupby([*SERIES_COLS, "segment"], dropna=False, sort=False).ngroup()
     return df
+
+
+def _segments(df: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
+    """Split a series where the price level jumps more than 4x and stays there.
+
+    WFP's powdered-milk series, for example, jump ~25x in one month and stay: the unit or pack
+    size changed, but the label didn't. One-month spikes are left alone (the outlier filter
+    handles those); only a move that the next 3 observations confirm starts a new segment.
+    An unconfirmed >4x jump is returned as a spike (outlier): the Hampel filter can miss these
+    next to gaps, e.g. Potiskum milk powder ₦1,200 → ₦37,500 → (9-month gap) → ₦2,180.
+    Expects rows sorted by series, then date.
+    """
+    seg = np.zeros(len(df), dtype=int)
+    spike = np.zeros(len(df), dtype=bool)
+    key = df.groupby(SERIES_COLS, dropna=False, sort=False).ngroup().to_numpy()
+    y = df["log_real"].to_numpy()
+    starts = np.flatnonzero(np.r_[True, key[1:] != key[:-1]])
+    ends = np.r_[starts[1:], len(df)]
+    for a, b in zip(starts, ends):
+        k, seg_start = 0, a
+        for i in range(a + 1, b):
+            before = np.median(y[max(seg_start, i - 3):i])   # level of the current segment
+            if abs(y[i] - before) > UNIT_JUMP:
+                after = np.median(y[i:i + 4])
+                if i + 1 < b and abs(after - before) > UNIT_JUMP:
+                    k, seg_start = k + 1, i
+                else:
+                    spike[i] = True
+            seg[i] = k
+    return pd.Series(seg, index=df.index), pd.Series(spike, index=df.index)
 
 
 def eligible(series: pd.DataFrame) -> pd.DataFrame:
@@ -81,11 +115,40 @@ def _design(t: np.ndarray, month: np.ndarray, breaks: list[int]) -> np.ndarray:
     return np.hstack(X)
 
 
+class Baseline:
+    """The ALPS baseline fitted on one training window; predicts the normal log price for any month."""
+
+    def __init__(self, tt: np.ndarray, mm: np.ndarray, yy: np.ndarray, brk: list[int]):
+        self.use = [b for b in brk if (tt >= b).sum() >= BREAK_LAG and (tt < b).sum() >= 12]
+        X = _design(tt, mm, self.use)
+        self.beta, *_ = np.linalg.lstsq(X, yy, rcond=None)
+        resid = yy - X @ self.beta
+        dof = max(len(yy) - np.linalg.matrix_rank(X), 1)
+        self.s = np.sqrt((resid**2).sum() / dof)
+        self.XtX_inv = np.linalg.pinv(X.T @ X)
+        self.tmean = tt.mean()
+        self.n = len(yy)
+
+    def predict(self, t: int, month: int) -> tuple[float, float]:
+        """Normal log price for month t, and its prediction SE."""
+        xi = np.concatenate([np.eye(12)[month - 1], [(t - self.tmean) / 12.0],
+                             [float(t >= b) for b in self.use]])
+        # a future month is a forecast, so scale by the prediction SE, not the residual SD: with
+        # 3 years of data each month-of-year effect rests on 3 points, and ignoring that
+        # uncertainty inflates scores (a calm simulated series showed ~2x too many Crises)
+        lev = float(xi @ self.XtX_inv @ xi)
+        return float(xi @ self.beta), float(self.s * np.sqrt(1.0 + lev))
+
+
+def break_months() -> list[int]:
+    return [pd.Timestamp(b).year * 12 + pd.Timestamp(b).month for b in BREAKS]
+
+
 def score_series(dates: pd.Series, y: np.ndarray, fit_mask: np.ndarray) -> dict[str, np.ndarray]:
     """Real-time and in-sample ALPS for one series (dates sorted, y = log real price)."""
     t = (dates.dt.year * 12 + dates.dt.month).to_numpy()
     month = dates.dt.month.to_numpy()
-    brk = [pd.Timestamp(b).year * 12 + pd.Timestamp(b).month for b in BREAKS]
+    brk = break_months()
     n = len(y)
     fitted, sigma, alps_rt = (np.full(n, np.nan) for _ in range(3))
     n_train = np.zeros(n, dtype=int)
@@ -93,22 +156,9 @@ def score_series(dates: pd.Series, y: np.ndarray, fit_mask: np.ndarray) -> dict[
         train = fit_mask[:i]
         if train.sum() < MIN_OBS:
             continue
-        tt, mm, yy = t[:i][train], month[:i][train], y[:i][train]
-        use = [b for b in brk if (tt >= b).sum() >= BREAK_LAG and (tt < b).sum() >= 12]
-        X = _design(tt, mm, use)
-        beta, *_ = np.linalg.lstsq(X, yy, rcond=None)
-        resid = yy - X @ beta
-        dof = max(len(yy) - np.linalg.matrix_rank(X), 1)
-        s = np.sqrt((resid**2).sum() / dof)
-        # predict month i with the same design, centred on the training trend
-        xi = _design(np.append(tt, t[i]), np.append(mm, month[i]), use)[-1]
-        xi[12] = (t[i] - tt.mean()) / 12.0
-        # month i is a forecast, so scale by the prediction SE, not the residual SD: with
-        # 3 years of data each month-of-year effect rests on 3 points, and ignoring that
-        # uncertainty inflates scores (a calm simulated series showed ~2x too many Crises)
-        lev = float(xi @ np.linalg.pinv(X.T @ X) @ xi)
-        se = s * np.sqrt(1.0 + lev)
-        fitted[i], sigma[i], n_train[i] = xi @ beta, se, len(yy)
+        b = Baseline(t[:i][train], month[:i][train], y[:i][train], brk)
+        fitted[i], se = b.predict(t[i], month[i])
+        sigma[i], n_train[i] = se, b.n
         alps_rt[i] = (y[i] - fitted[i]) / se if se > 0 else np.nan
 
     # WFP's standard in-sample version: one fit on the whole series (breaks used if supported)
@@ -140,7 +190,7 @@ def run(monthly: pd.DataFrame, cpi: pd.DataFrame) -> tuple[pd.DataFrame, pd.Data
     out = pd.concat(parts, ignore_index=True)
     out["phase"] = phase(out["alps"])
     out["phase_insample"] = phase(out["alps_insample"])
-    cols = ["series_id", *SERIES_COLS, "date", "price", "cpi", "cpi_note", "log_real", "outlier",
+    cols = ["series_id", *SERIES_COLS, "segment", "date", "price", "cpi", "cpi_note", "log_real", "outlier",
             "fitted", "sigma", "n_train", "alps", "phase", "alps_insample", "phase_insample"]
-    meta = series.drop_duplicates("series_id").set_index("series_id")[SERIES_COLS]
+    meta = series.drop_duplicates("series_id").set_index("series_id")[[*SERIES_COLS, "segment"]]
     return out[cols], stats.join(meta, how="left").reset_index()
