@@ -274,6 +274,15 @@ Output: a point forecast plus a **prediction interval** (quantile regression at 
 
 **Known leak, small:** the ETL's Hampel outlier filter uses a centred window (months t+1 and t+2). That only affects which months are excluded from training and scoring, not any feature value.
 
+### 5.5b Stress tests (`python -m fpw.stress` → `stress.md`)
+
+- **Not significantly better than "no change" on price levels.** The Diebold–Mariano t-statistic is 0.79 / −0.27 / −0.57 at h = 1 / 2 / 3. Both are within 10% of the real price 86% of the time at 1 month ahead.
+- **Too jumpy in calm months, slightly better in moving ones.** When prices barely move (71% of months at h = 1), the model's error is 1.1–1.7× that of no change. When they move more than 5%, it is 0.91–0.95×. It leans the right way on 61–63% of big moves, but rarely by enough.
+- **Coverage is average, not conditional.** The 80% bands cover 94% of calm months but only 11–25% of shocks above 30%.
+- **Robust to damaged inputs.** Losing the FX/CPI data, the last-year data or the ALPS inputs costs at most 3%. A stale model trained only to 2020 loses 1–2%. Under ±5% noise in reported prices it degrades less than no change does.
+- **No leak found.** A model trained on shuffled targets scores the same as no change (6.6%).
+- **Next fix:** shrink forecasts toward zero in calm conditions, or blend with no change. Report the warning metrics (§5.5a), not price accuracy, as the headline.
+
 ### 5.5 Dashboard (mobile-first)
 
 A static site built from JSON files, so hosting is free and it loads fast on a 3G phone in Maiduguri.

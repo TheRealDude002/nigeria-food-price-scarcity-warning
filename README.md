@@ -23,6 +23,11 @@ official and humanitarian price data.
      month ahead).
    - **Plain price accuracy:** the model only ties "no change" in the rolling test. It beats it by 2–5% in the 2023–24
      holdout.
+5. **Stress tests** ([`stress.md`](data/processed/stress.md)):
+   - **Price levels:** no statistically significant gain over "no change". Both are within 10% of the real price
+     86% of the time, one month ahead.
+   - **Robustness:** holds up with missing inputs, noisy prices and a stale model.
+   - **Leak check:** a model trained on shuffled targets does no better than chance.
 
 The full design, data notes and decisions are in [`PLAN.md`](PLAN.md).
 
@@ -36,6 +41,7 @@ python -m fpw.etl       # raw downloads -> data/processed/prices_monthly.parquet
 python -m fpw.alerts    # -> alps.parquet, alerts.md
 python -m fpw.backtest  # -> backtest.md (~30 min)
 python -m fpw.forecast  # -> forecasts.md
+python -m fpw.stress    # -> stress.md (~10 min)
 pytest
 ```
 
