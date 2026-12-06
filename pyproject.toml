@@ -1,0 +1,13 @@
+[project]
+name = "fpw"
+version = "0.1.0"
+description = "Food price early warning for Nigeria"
+requires-python = ">=3.12"
+dependencies = ["pandas>=2.2", "numpy", "openpyxl", "pyarrow"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

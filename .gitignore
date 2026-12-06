@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# raw downloads are large (~450 MB) and re-downloadable; their sources are listed in
+# data/raw/**/_sources.tsv and PLAN.md §3a
+data/raw/**
+!data/raw/**/
+!data/raw/**/_sources.tsv
+
+# processed tables are rebuilt by `python -m fpw.etl` / `fpw.alerts` / `fpw.backtest`;
+# the markdown reports are kept
+data/processed/*.parquet

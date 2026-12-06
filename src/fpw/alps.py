@@ -1,0 +1,146 @@
+"""ALPS: WFP's Alert for Price Spikes, with the changes described in PLAN.md §5.2.
+
+WFP (Technical Guidance Note, 2014):
+  1. fit  price_t = trend_t + month-of-year effect  by OLS
+  2. residual = observed - fitted
+  3. ALPS = residual / SD(residuals)
+  4. Normal < 0.25 <= Stress < 1 <= Alert < 2 <= Crisis
+
+Our changes:
+  * log REAL prices (naira deflated by headline CPI), so a 10% gap means the same at any
+    price level and general inflation doesn't read as a food crisis;
+  * REAL-TIME baseline: month t is scored against a fit on months before t only, so a new
+    spike can't pull its own baseline up (WFP warns about this);
+  * known structural breaks enter as level shifts only once 12 months of post-break data
+    exist, so the shock itself is still flagged while it happens;
+  * months flagged as outliers are scored but not used to fit the baseline.
+We also keep WFP's standard in-sample version (one fit on the whole series) for comparison.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+MIN_OBS = 36            # WFP's minimum series length
+MIN_COMPLETE = 0.6      # share of months present over the series' span
+BREAK_LAG = 12          # months of post-break data before a break dummy is used
+BREAKS = {              # known shocks to the price level
+    "2016-06": "naira float",
+    "2023-06": "FX unification and fuel subsidy removal",
+    "2024-02": "second devaluation",
+}
+PHASES = ["Normal", "Stress", "Alert", "Crisis"]
+CUTS = [0.25, 1.0, 2.0]
+
+SERIES_COLS = ["source", "level", "zone", "state", "lga", "market", "item", "price_type", "unit_raw"]
+
+
+def phase(score: np.ndarray | pd.Series) -> np.ndarray:
+    s = np.asarray(score, dtype=float)
+    out = np.array(PHASES, dtype=object)[np.searchsorted(CUTS, s, side="right")]
+    out[np.isnan(s)] = None
+    return out
+
+
+def build_series(monthly: pd.DataFrame, cpi: pd.DataFrame) -> pd.DataFrame:
+    """One price per series per month, as log real price.
+
+    NBS series follow the standard item across the Jan 2025 food-list change (using the linked
+    price); other sources keep their own item name and unit, so a series never mixes units.
+    """
+    df = monthly[monthly["price_type"].eq("retail") & monthly["source"].isin(["nbs", "wfp", "fews", "lagos"])].copy()
+    is_nbs = df["source"].eq("nbs")
+    df["item"] = np.where(is_nbs & df["item_std"].notna(), df["item_std"], df["item_raw"])
+    df.loc[is_nbs, "unit_raw"] = None
+    df["price"] = np.where(is_nbs, df["price_std_linked"].fillna(df["price_ngn"]), df["price_ngn"])
+    df = df.merge(cpi[["date", "cpi", "cpi_note"]], on="date", how="left")
+    df = df[(df["price"] > 0) & df["cpi"].notna()]
+    df["log_real"] = np.log(df["price"] / df["cpi"])
+    df["outlier"] = df["note"].fillna("").str.contains("outlier")
+    # if two rows land on one series-month (e.g. two NBS items mapped to one standard item), keep the first
+    df = df.sort_values([*SERIES_COLS, "date"]).drop_duplicates([*SERIES_COLS, "date"])
+    df["series_id"] = df.groupby(SERIES_COLS, dropna=False, sort=False).ngroup()
+    return df
+
+
+def eligible(series: pd.DataFrame) -> pd.DataFrame:
+    """Series stats and the eligibility rule (>= 36 months, >= 60% complete)."""
+    g = series.groupby("series_id")
+    st = pd.DataFrame({"n_obs": g.size(), "first": g["date"].min(), "last": g["date"].max()})
+    span = (st["last"].dt.year - st["first"].dt.year) * 12 + st["last"].dt.month - st["first"].dt.month + 1
+    st["complete"] = st["n_obs"] / span
+    st["eligible"] = (st["n_obs"] >= MIN_OBS) & (st["complete"] >= MIN_COMPLETE)
+    return st
+
+
+def _design(t: np.ndarray, month: np.ndarray, breaks: list[int]) -> np.ndarray:
+    """Columns: 12 month dummies (no intercept, as in WFP's note), a linear trend, break steps."""
+    X = [np.eye(12)[month - 1], (t - t.mean())[:, None] / 12.0]
+    X += [(t >= b).astype(float)[:, None] for b in breaks]
+    return np.hstack(X)
+
+
+def score_series(dates: pd.Series, y: np.ndarray, fit_mask: np.ndarray) -> dict[str, np.ndarray]:
+    """Real-time and in-sample ALPS for one series (dates sorted, y = log real price)."""
+    t = (dates.dt.year * 12 + dates.dt.month).to_numpy()
+    month = dates.dt.month.to_numpy()
+    brk = [pd.Timestamp(b).year * 12 + pd.Timestamp(b).month for b in BREAKS]
+    n = len(y)
+    fitted, sigma, alps_rt = (np.full(n, np.nan) for _ in range(3))
+    n_train = np.zeros(n, dtype=int)
+    for i in range(n):
+        train = fit_mask[:i]
+        if train.sum() < MIN_OBS:
+            continue
+        tt, mm, yy = t[:i][train], month[:i][train], y[:i][train]
+        use = [b for b in brk if (tt >= b).sum() >= BREAK_LAG and (tt < b).sum() >= 12]
+        X = _design(tt, mm, use)
+        beta, *_ = np.linalg.lstsq(X, yy, rcond=None)
+        resid = yy - X @ beta
+        dof = max(len(yy) - np.linalg.matrix_rank(X), 1)
+        s = np.sqrt((resid**2).sum() / dof)
+        # predict month i with the same design, centred on the training trend
+        xi = _design(np.append(tt, t[i]), np.append(mm, month[i]), use)[-1]
+        xi[12] = (t[i] - tt.mean()) / 12.0
+        # month i is a forecast, so scale by the prediction SE, not the residual SD: with
+        # 3 years of data each month-of-year effect rests on 3 points, and ignoring that
+        # uncertainty inflates scores (a calm simulated series showed ~2x too many Crises)
+        lev = float(xi @ np.linalg.pinv(X.T @ X) @ xi)
+        se = s * np.sqrt(1.0 + lev)
+        fitted[i], sigma[i], n_train[i] = xi @ beta, se, len(yy)
+        alps_rt[i] = (y[i] - fitted[i]) / se if se > 0 else np.nan
+
+    # WFP's standard in-sample version: one fit on the whole series (breaks used if supported)
+    alps_is = np.full(n, np.nan)
+    if fit_mask.sum() >= MIN_OBS:
+        tt, mm, yy = t[fit_mask], month[fit_mask], y[fit_mask]
+        use = [b for b in brk if (tt >= b).sum() >= BREAK_LAG and (tt < b).sum() >= 12]
+        X = _design(tt, mm, use)
+        beta, *_ = np.linalg.lstsq(X, yy, rcond=None)
+        resid = yy - X @ beta
+        s = resid.std(ddof=X.shape[1]) if len(yy) > X.shape[1] else np.nan
+        Xall = _design(t, month, use)
+        Xall[:, 12] = (t - tt.mean()) / 12.0
+        alps_is = (y - Xall @ beta) / s
+    return {"fitted": fitted, "sigma": sigma, "alps": alps_rt, "n_train": n_train,
+            "alps_insample": alps_is}
+
+
+def run(monthly: pd.DataFrame, cpi: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    series = build_series(monthly, cpi)
+    stats = eligible(series)
+    keep = stats.index[stats["eligible"]]
+    series = series[series["series_id"].isin(keep)].sort_values(["series_id", "date"])
+    parts = []
+    for sid, g in series.groupby("series_id", sort=False):
+        res = score_series(g["date"].reset_index(drop=True), g["log_real"].to_numpy(),
+                           (~g["outlier"]).to_numpy())
+        parts.append(g.assign(**res))
+    out = pd.concat(parts, ignore_index=True)
+    out["phase"] = phase(out["alps"])
+    out["phase_insample"] = phase(out["alps_insample"])
+    cols = ["series_id", *SERIES_COLS, "date", "price", "cpi", "cpi_note", "log_real", "outlier",
+            "fitted", "sigma", "n_train", "alps", "phase", "alps_insample", "phase_insample"]
+    meta = series.drop_duplicates("series_id").set_index("series_id")[SERIES_COLS]
+    return out[cols], stats.join(meta, how="left").reset_index()
