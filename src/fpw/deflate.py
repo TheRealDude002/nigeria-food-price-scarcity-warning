@@ -12,6 +12,7 @@ import numpy as np
 import openpyxl
 import pandas as pd
 
+from . import has_raw
 from .reference import month_num
 
 
@@ -59,7 +60,7 @@ def cpi(raw: Path, extend_months: int = 2) -> pd.DataFrame:
     and flagged, so the newest prices can still be deflated.
     """
     folder = raw / "cpi"
-    if not folder.exists():   # weekly refresh: no raw CPI, use the frozen copy (fpw.snapshot)
+    if not has_raw(folder):   # weekly refresh: no raw CPI, use the frozen copy (fpw.snapshot)
         snap = raw.parent / "snapshot"
         chained = pd.read_parquet(snap / "cpi.parquet").set_index("date")["cpi"]
         meta = json.loads((snap / "meta.json").read_text(encoding="utf-8"))

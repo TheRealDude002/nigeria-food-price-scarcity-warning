@@ -17,7 +17,7 @@ import time
 
 import pandas as pd
 
-from fpw import alerts, backtest, deflate, etl, fetch, forecast, geo, shrink, site, stress
+from fpw import has_raw, alerts, backtest, deflate, etl, fetch, forecast, geo, shrink, site, stress
 from fpw.backtest import PROC, ROOT
 
 CPI_PROJECTED_MONTHS = 2
@@ -56,7 +56,7 @@ def main() -> None:
         step("calm-month fix", shrink.main)
         step("stress tests", stress.main)
     step("forecast", forecast.main)
-    if (ROOT / "data" / "raw" / "geoboundaries").exists():
+    if has_raw(ROOT / "data" / "raw" / "geoboundaries"):
         step("map outlines", geo.main)
     step("site data", site.main)
     print(f"\ndone in {(time.time() - t0) / 60:.1f} min")

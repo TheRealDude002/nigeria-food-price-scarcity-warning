@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import load, transform
+from . import has_raw, load, transform
 from .extract import hfcp, lagos, nbs, wfp_fews
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,7 +24,7 @@ def main() -> None:
     frozen = {"nbs": "nbs.parquet", "hfcp": "hfcp_monthly.parquet", "lagos": "lagos.parquet"}
     data = {}
     for name, fn in readers.items():
-        if name in frozen and not (raw / RAW_DIR.get(name, name)).exists():
+        if name in frozen and not has_raw(raw / RAW_DIR.get(name, name)):
             key = "hfcp_monthly" if name == "hfcp" else name   # HFCP is frozen already aggregated
             data[key] = pd.read_parquet(snap / frozen[name])
             print(f"extract {name:5s} {len(data[key]):>9,} rows  from data/snapshot ({time.time() - t0:.0f}s)")
