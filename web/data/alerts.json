@@ -9,6 +9,7 @@
 "bade-gashua-wfp|Oranges",
 "bade-gashua-wfp|Salt",
 "bade-gashua-wfp|Spinach",
+"bade-gashua-wfp|Sugar",
 "bade-gashua-wfp|Tomatoes",
 "baga-road-wfp|Bananas",
 "baga-road-wfp|Meat (beef)",
@@ -18,6 +19,8 @@
 "baga-road-wfp|Sugar",
 "baga-road-wfp|Tomatoes",
 "biu-fews|Diesel",
+"budum-wfp|Groundnuts",
+"budum-wfp|Oil (vegetable)",
 "budum-wfp|Salt",
 "budum-wfp|Spinach",
 "budum-wfp|Sugar",
@@ -37,7 +40,6 @@
 "custom-wfp|Sugar",
 "custom-wfp|Tomatoes",
 "damaturu-fews|Gasoline",
-"dandume-fews|Diesel",
 "gujba-buni-yadi-wfp|Bananas",
 "gujba-buni-yadi-wfp|Fish",
 "gujba-buni-yadi-wfp|Salt",
@@ -56,7 +58,6 @@
 "maiduguri-fews|Diesel",
 "maigatari-kara-fews|Goats (Male)",
 "maigatari-kara-fews|Sheep (Male)",
-"monday-wfp|Salt",
 "monday-wfp|Spinach",
 "monday-wfp|Tomatoes",
 "monday-wfp|Watermelons",
@@ -71,5 +72,54 @@
 "tashan-bama-wfp|Salt",
 "tashan-bama-wfp|Tomatoes"
 ],
-"new": []
+"new": [
+{
+"place": "budum-wfp",
+"placeName": "Budum",
+"state": "Borno",
+"level": "market",
+"food": "groundnuts",
+"foodLabel": "Groundnuts",
+"item": "Groundnuts",
+"unit": "2.2 KG",
+"price": 5500,
+"last": "2026-11",
+"phase": "Stress",
+"month": "2027-02",
+"high": 7122,
+"likely": 5341
+},
+{
+"place": "bade-gashua-wfp",
+"placeName": "Bade (Gashua)",
+"state": "Yobe",
+"level": "market",
+"food": "sugar",
+"foodLabel": "Sugar",
+"item": "Sugar",
+"unit": "500 G",
+"price": 900,
+"last": "2026-11",
+"phase": "Normal",
+"month": "2027-01",
+"high": 1612,
+"likely": 907
+},
+{
+"place": "budum-wfp",
+"placeName": "Budum",
+"state": "Borno",
+"level": "market",
+"food": "vegetable-oil",
+"foodLabel": "Vegetable oil",
+"item": "Oil (vegetable)",
+"unit": "L",
+"price": 5000,
+"last": "2026-11",
+"phase": "Stress",
+"month": "2027-02",
+"high": 6544,
+"likely": 4842
+}
+]
 }
