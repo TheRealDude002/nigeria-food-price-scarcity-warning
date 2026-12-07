@@ -325,10 +325,18 @@ A **GitHub Actions** job runs weekly (Mondays 06:00 UTC) and on demand: tests �
 and the reports only if the site data changed → push → Vercel redeploys. A manual "full" run also reruns
 the backtest, calm-month fix and stress tests (do this quarterly). The forecast model refits on every run.
 
-The runner has no raw data, so the four manual sources (NBS food prices, NBS CPI, HFCP, Lagos) are frozen
-into `data/snapshot/` by `python -m fpw.snapshot` and read from there when `data/raw/` is missing. CPI is
-projected at most 2 months past its latest release; if WFP/FEWS run further ahead, the job stops with a
-message to refresh the CPI snapshot, rather than publish prices it can't adjust for inflation.
+The runner has no raw data, so NBS food prices, NBS CPI, HFCP and the Lagos tracker live in
+`data/snapshot/` (built once by `python -m fpw.snapshot`) and are read from there when `data/raw/` has no
+downloads. `python -m fpw.update` keeps them current each week: it reads NBS microdata catalogs 154 (CPI)
+and 162 (food prices) and the Lagos media library, folds in any release not yet in
+`data/snapshot/sources.json`, and checks new prices against stored ones (a 3x jump is rejected as a
+misread). A new CPI table replaces the stored values from Jan 2023 on, after checking earlier months
+agree within 2% (a bigger gap means NBS rebased, which needs a person). Tested by rolling back the
+newest release of each source and confirming the update rebuilt the snapshots exactly.
+
+Each source fails softly (a warning, then the stored data). CPI is projected at most 2 months past its
+latest release; if WFP/FEWS run further ahead, the job stops rather than publish prices it can't
+adjust for inflation. HFCP needs a World Bank login, so the job only warns when a new version appears.
 
 ---
 

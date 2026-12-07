@@ -56,15 +56,20 @@ The steps can also run one at a time: `fpw.fetch`, `fpw.etl`, `fpw.alerts`, `fpw
 ## Automatic refresh
 
 - **Weekly** (Mondays 06:00 UTC), GitHub Actions (`.github/workflows/refresh.yml`) runs the tests,
-  then `python -m fpw.refresh`. If `web/data/site.json` changed, it commits the new data and pushes;
+  then `python -m fpw.refresh`. If the site data or stored sources changed, it commits them and pushes;
   Vercel redeploys the site from that push. It can also be started by hand from the Actions tab,
   with a "full" box for the quarterly backtest rerun.
-- **What it downloads:** WFP prices (HDX) and FEWS NET prices (open API). No keys needed.
-- **What it doesn't:** NBS food prices, NBS CPI, the World Bank HFCP survey and the Lagos tracker
-  have no stable download link, so they're frozen in `data/snapshot/` (about 2 MB).
-- **When NBS publishes new CPI or food prices:** put the file in `data/raw/` as before, run
-  `python -m fpw.snapshot`, commit `data/snapshot/` and push. If CPI falls more than 2 months behind
-  the newest prices, the weekly job fails on purpose (GitHub emails you) and says this.
+- **What it downloads, all without keys:**
+  - WFP prices (HDX) and FEWS NET prices (open API), in full each week.
+  - New NBS CPI and Selected Food Prices releases, from NBS's microdata catalogs 154 and 162, and new
+    Lagos price tracker uploads, from lagosagric.com (`python -m fpw.update`). These are added to the
+    small files in `data/snapshot/`; `data/snapshot/sources.json` lists every release already added.
+    New prices are checked against the stored ones before they're kept.
+- **If a source breaks** (a page or file layout changes), that source is skipped with a warning on the
+  run page and the site still updates from the rest. Only if CPI ends up more than 2 months behind the
+  newest prices does the job fail (GitHub emails you), because those prices can't be adjusted for inflation.
+- **The one manual source:** the World Bank HFCP survey needs a login to download. The job warns when a
+  new version appears; then put it in `data/raw/worldbank_hfcp/` and run `python -m fpw.snapshot`.
 - **Optional:** if Vercel ever stops deploying the bot's commits, add the project's deploy hook URL
   as a repository secret named `VERCEL_DEPLOY_HOOK`; the job calls it after pushing.
 

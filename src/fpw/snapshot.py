@@ -1,14 +1,14 @@
-"""Freeze the sources the weekly refresh can't download into small files kept in the repo.
+"""Build data/snapshot/ from the full raw downloads: small files kept in the repo.
 
-The automatic refresh (GitHub Actions) only downloads WFP and FEWS NET. Everything else is read
-from data/snapshot/ when its raw folder is missing:
+The automatic refresh (GitHub Actions) downloads WFP and FEWS NET in full. The sources below are
+read from data/snapshot/ when data/raw/ has no downloads, and fpw.update adds new releases to them:
   nbs.parquet           NBS Selected Food Prices, extracted rows (zones, national, old states)
   hfcp_monthly.parquet  World Bank HFCP survey, already reduced to monthly medians
   lagos.parquet         Lagos price tracker, extracted rows
   cpi.parquet           NBS headline CPI, chained onto the 2024 = 100 base (no projection)
 
-When NBS publishes new food prices or CPI: put the file in data/raw/, run this, commit
-data/snapshot/, push.
+Rerun this only to rebuild from scratch (e.g. after a new HFCP version or an NBS rebasing),
+then run `python -m fpw.update --seed` so the ledger matches.
 
 Run: python -m fpw.snapshot
 """
