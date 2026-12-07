@@ -11,6 +11,7 @@ We read every upload and, for the same market/item/week, keep the latest upload'
 
 from __future__ import annotations
 
+import io
 import re
 from pathlib import Path
 
@@ -44,8 +45,10 @@ def norm_market(name: str) -> str:
     return re.sub(r"\s+", " ", n).strip().title()
 
 
-def read_upload(path: Path) -> list[dict]:
-    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+def read_upload(path: Path, data: bytes | None = None) -> list[dict]:
+    """Records from one upload; pass `data` to read downloaded bytes (path then only names it)."""
+    src = io.BytesIO(data) if data is not None else path
+    wb = openpyxl.load_workbook(src, read_only=True, data_only=True)
     if "LMFP MASTER LIST" not in wb.sheetnames:
         return []
     rows = list(wb["LMFP MASTER LIST"].iter_rows(values_only=True))

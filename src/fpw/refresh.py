@@ -6,7 +6,9 @@
 
 Fails, on purpose, when NBS's CPI is too old to adjust the newest prices for inflation: the
 pipeline projects CPI at most 2 months past the latest release, so newer prices would go unscored.
-The fix is to add the new CPI file and run `python -m fpw.snapshot` (see the README).
+New NBS CPI and food price releases and Lagos uploads are downloaded by fpw.update, so this
+should only fail if NBS stops publishing CPI or changes its file layout (the run page then shows
+a warning from fpw.update saying which).
 """
 
 from __future__ import annotations
@@ -17,7 +19,7 @@ import time
 
 import pandas as pd
 
-from fpw import has_raw, alerts, backtest, deflate, etl, fetch, forecast, geo, shrink, site, stress
+from fpw import has_raw, update, alerts, backtest, deflate, etl, fetch, forecast, geo, shrink, site, stress
 from fpw.backtest import PROC, ROOT
 
 CPI_PROJECTED_MONTHS = 2
@@ -31,8 +33,8 @@ def check_cpi() -> None:
     print(f"check: newest WFP/FEWS month {newest:%Y-%m}, latest CPI release {released:%Y-%m} ({gap} months behind)")
     if gap > CPI_PROJECTED_MONTHS:
         sys.exit(f"CPI is {gap} months behind the newest prices (limit {CPI_PROJECTED_MONTHS}). "
-                 "Download NBS's latest CPI release into data/raw/cpi/, run `python -m fpw.snapshot`, "
-                 "commit data/snapshot/ and push.")
+                 "Check the fpw.update warnings above: NBS may not have published, or its CPI file "
+                 "layout changed. Microdata catalog 154 lists the releases.")
 
 
 def main() -> None:
@@ -48,6 +50,7 @@ def main() -> None:
 
     if not a.no_fetch:
         step("fetch", lambda: (fetch.fetch_wfp(pd.Timestamp.today().strftime("%Y-%m-%d")), fetch.fetch_fews(None)))
+        step("new NBS and Lagos releases", update.main)
     step("etl", etl.main)
     step("check CPI", check_cpi)
     step("alerts", alerts.main)

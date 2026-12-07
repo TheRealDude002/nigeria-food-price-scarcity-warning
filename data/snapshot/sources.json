@@ -1,0 +1,381 @@
+{
+ "cpi": {
+  "1116": {
+   "file": "CPI_NOVEMBER_2024.pdf",
+   "month": "2024-11",
+   "rows": "seed"
+  },
+  "1126": {
+   "file": "CPI_DEC_2024.pdf",
+   "month": "2024-12",
+   "rows": "seed"
+  },
+  "1161": {
+   "file": "CPI_february_2025.pdf",
+   "month": "2025-02",
+   "rows": "seed"
+  },
+  "1198": {
+   "file": "CPI_MARCH_2025.pdf",
+   "month": "2025-03",
+   "rows": "seed"
+  },
+  "1212": {
+   "file": "CPI_APRIL_2025.pdf",
+   "month": "2025-04",
+   "rows": "seed"
+  },
+  "1232": {
+   "file": "CPI_May_2025_Report.pdf",
+   "month": "2025-05",
+   "rows": "seed"
+  },
+  "1254": {
+   "file": "CPI_June_2025_Report.pdf",
+   "month": "2025-06",
+   "rows": "seed"
+  },
+  "1276": {
+   "file": "July_2025_CPI_Report.zip",
+   "month": "2025-07",
+   "rows": "seed"
+  },
+  "1286": {
+   "file": "CPI_AUGUST_2025.zip",
+   "month": "2025-08",
+   "rows": "seed"
+  },
+  "1297": {
+   "file": "CPI_September_2025.zip",
+   "month": "2025-09",
+   "rows": "seed"
+  },
+  "1309": {
+   "file": "CPI_October2025.zip",
+   "month": "2025-10",
+   "rows": "seed"
+  },
+  "1325": {
+   "file": "CPI_November_2025.zip",
+   "month": "2025-11",
+   "rows": "seed"
+  },
+  "1334": {
+   "file": "CPI_December_2025_Report.zip",
+   "month": "2025-12",
+   "rows": "seed"
+  },
+  "1353": {
+   "file": "CPI_Report_January_2026.zip",
+   "month": "2026-01",
+   "rows": "seed"
+  },
+  "1372": {
+   "file": "CPI_Report_FEBRUARY_2026.zip",
+   "month": "2026-02",
+   "rows": "seed"
+  },
+  "1394": {
+   "file": "CPI_Report_March_2026.zip",
+   "month": "2026-03",
+   "rows": "seed"
+  },
+  "1406": {
+   "file": "CPI_APRIL_2026.zip",
+   "month": "2026-04",
+   "rows": "seed"
+  },
+  "1422": {
+   "file": "CPI_MAY_2026.zip",
+   "month": "2026-05",
+   "rows": "seed"
+  },
+  "1431": {
+   "file": "CPI_JUNE_2026.zip",
+   "month": "2026-06",
+   "rows": "seed"
+  },
+  "1432": {
+   "file": "CPI_JULY_2026.zip",
+   "month": "2026-07",
+   "rows": "seed"
+  },
+  "1435": {
+   "file": "CPI_AUGUST_2026_final.zip",
+   "month": "2026-08",
+   "rows": "seed"
+  },
+  "1440": {
+   "file": "CPI_SEPTEMBER_2026.zip",
+   "month": "2026-09",
+   "rows": "seed"
+  },
+  "1441": {
+   "file": "CPI_OCTOBER_2026.zip",
+   "month": "2026-10",
+   "rows": "seed"
+  }
+ },
+ "lagos": {
+  "https://lagosagric.com/wp-content/uploads/2025/03/Lagos-Market-Food-Prices-Tracker-1-1.xlsx": {
+   "file": "2025-03-14_Lagos-Market-Food-Prices-Tracker-1-1.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2025/03/Lagos-Market-Food-Prices-Tracker-1-2.xlsx": {
+   "file": "2025-03-14_Lagos-Market-Food-Prices-Tracker-1-2.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2025/03/Lagos-Market-Food-Prices-Tracker-1.xlsx": {
+   "file": "2025-03-14_Lagos-Market-Food-Prices-Tracker-1.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2025/12/1__Price_Tracker_2025-new-5.xlsx": {
+   "file": "2025-12-29_1__Price_Tracker_2025-new-5.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/01/1__Price_Tracker_2025-new-6.xlsx": {
+   "file": "2026-01-09_1__Price_Tracker_2025-new-6.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/02/MAFS-PRICE-TRACKER-2026_065451.xlsx": {
+   "file": "2026-02-19_MAFS-PRICE-TRACKER-2026_065451.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/03/Price-Tracker-2026-updated-1.xlsx": {
+   "file": "2026-03-10_Price-Tracker-2026-updated-1.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/03/Price-Tracker-2026-updated.xlsx": {
+   "file": "2026-03-09_Price-Tracker-2026-updated.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/04/Price-Tracker-2026-updated-1-1.xlsx": {
+   "file": "2026-04-09_Price-Tracker-2026-updated-1-1.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/04/Price-Tracker-2026-updated-1-2.xlsx": {
+   "file": "2026-04-23_Price-Tracker-2026-updated-1-2.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/04/Price-Tracker-2026-updated-2-1.xlsx": {
+   "file": "2026-04-29_Price-Tracker-2026-updated-2-1.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/04/Price-Tracker-2026-updated-2.xlsx": {
+   "file": "2026-04-02_Price-Tracker-2026-updated-2.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/06/Price-Tracker-2026-updated-1-3.xlsx": {
+   "file": "2026-06-09_Price-Tracker-2026-updated-1-3.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/06/Price-Tracker-2026-updated-1-4.xlsx": {
+   "file": "2026-06-25_Price-Tracker-2026-updated-1-4.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/06/Price-Tracker-2026-updated-1.xlsx-L.xlsx": {
+   "file": "2026-06-01_Price-Tracker-2026-updated-1.xlsx-L.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/06/Price-Tracker-2026-updated-2-2.xlsx": {
+   "file": "2026-06-01_Price-Tracker-2026-updated-2-2.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/06/Price-Tracker-2026-updated-3.xlsx": {
+   "file": "2026-06-18_Price-Tracker-2026-updated-3.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/06/Price-Tracker-2026-updated-3.xlsx.xlsx": {
+   "file": "2026-06-10_Price-Tracker-2026-updated-3.xlsx.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/07/Price-Tracker-2026-Week-4-in-July-updated-5.xlsx": {
+   "file": "2026-07-30_Price-Tracker-2026-Week-4-in-July-updated-5.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/07/Price-Tracker-2026-updated-2-3.xlsx": {
+   "file": "2026-07-10_Price-Tracker-2026-updated-2-3.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/07/Price-Tracker-2026-updated-3-2.xlsx": {
+   "file": "2026-07-17_Price-Tracker-2026-updated-3-2.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/07/Price-Tracker-2026-updated-4.xlsx": {
+   "file": "2026-07-23_Price-Tracker-2026-updated-4.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/08/Price-Tracker-2026-updated-2-4.xlsx": {
+   "file": "2026-08-14_Price-Tracker-2026-updated-2-4.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/08/Price-Tracker-2026-updated-3.xlsx-2nd-week-in-August-2026.xlsx": {
+   "file": "2026-08-18_Price-Tracker-2026-updated-3.xlsx-2nd-week-in-August-2026.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/08/Price-Tracker-2026-updated-5.xlsx": {
+   "file": "2026-08-07_Price-Tracker-2026-updated-5.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/09/Price-Tracker-2026-updated-1-5.xlsx": {
+   "file": "2026-09-08_Price-Tracker-2026-updated-1-5.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/09/Price-Tracker-2026-updated-6.xlsx": {
+   "file": "2026-09-01_Price-Tracker-2026-updated-6.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/09/Price-Tracker-2026-updated-7.xlsx": {
+   "file": "2026-09-15_Price-Tracker-2026-updated-7.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/09/Price-Tracker-2026-updated-8.xlsx": {
+   "file": "2026-09-24_Price-Tracker-2026-updated-8.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/09/Price-Tracker-2026-updated.xlsx.xlsx": {
+   "file": "2026-09-30_Price-Tracker-2026-updated.xlsx.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/10/Price-Tracker-2026-updated-9.xlsx": {
+   "file": "2026-10-07_Price-Tracker-2026-updated-9.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/10/Price-Tracker-2026-updated.xlsx-2nd-week-in-October.xlsx": {
+   "file": "2026-10-16_Price-Tracker-2026-updated.xlsx-2nd-week-in-October.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/10/Price-Tracker-2026-updated.xlsx-4th-week-in-October.xlsx": {
+   "file": "2026-10-29_Price-Tracker-2026-updated.xlsx-4th-week-in-October.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/11/New-Price-Tracker-1.xlsx": {
+   "file": "2026-11-24_New-Price-Tracker-1.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/11/New-Price-Tracker.xlsx": {
+   "file": "2026-11-17_New-Price-Tracker.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/11/Price-Tracker-2026-updated.xlsx-Nov.xlsx": {
+   "file": "2026-11-11_Price-Tracker-2026-updated.xlsx-Nov.xlsx",
+   "rows": "seed"
+  },
+  "https://lagosagric.com/wp-content/uploads/2026/12/New-Price-Tracker-1.xlsx": {
+   "file": "2026-12-03_New-Price-Tracker-1.xlsx",
+   "rows": "seed"
+  }
+ },
+ "nbs_food": {
+  "1146": {
+   "file": "Selected_Food_Report_Nov_2024.pdf",
+   "rows": "seed",
+   "title": "Selected Food Price Watch November 2024"
+  },
+  "1147": {
+   "file": "selected_food_Nov_2024.xlsx",
+   "rows": "seed",
+   "title": "Selected Food Price Watch November 2024 Tables"
+  },
+  "1150": {
+   "file": "Selected_Food_Report_Dec_2024.pdf",
+   "rows": "seed",
+   "title": "Selected Food Price Watch December 2024"
+  },
+  "1151": {
+   "file": "selected_food_Dec_2024.xlsx",
+   "rows": "seed",
+   "title": "Selected Food Price Watch December 2024 Table"
+  },
+  "1228": {
+   "file": "Selected_Food_Report_Jan25.pdf",
+   "rows": "seed",
+   "title": "Selected Food Price Watch January 2025"
+  },
+  "1229": {
+   "file": "Selected_Food_Report_Apr25.pdf",
+   "rows": "seed",
+   "title": "Selected Food Price Watch April 2025"
+  },
+  "1230": {
+   "file": "Selected_food_table_Jan25.xlsx",
+   "rows": "seed",
+   "title": "Selected Food Price Watch January 2025 Tables"
+  },
+  "1231": {
+   "file": "selected_food_table_Apr25.xlsx",
+   "rows": "seed",
+   "title": "Selected Food Price Watch April 2025 Tables"
+  },
+  "1239": {
+   "file": "selected_food_table_Feb_25.xlsx",
+   "rows": "seed",
+   "title": "Selected Food Price Watch February Tables"
+  },
+  "1240": {
+   "file": "selected_food_table_Mar_25.xlsx",
+   "rows": "seed",
+   "title": "Selected Food Price Watch March Tables"
+  },
+  "1282": {
+   "file": "Selected_Food_Report_May_2025.zip",
+   "rows": "seed",
+   "title": "Selected Food Price Watch May 2025"
+  },
+  "1283": {
+   "file": "Selected_Food_Report_June_2025.zip",
+   "rows": "seed",
+   "title": "Selected Food Price Watch June 2025"
+  },
+  "1284": {
+   "file": "Selected_Food_Report_July_2025.zip",
+   "rows": "seed",
+   "title": "Selected Food Price Watch July 2025"
+  },
+  "1310": {
+   "file": "SELECTED_FOOD_PRICES_AUG_SEPT_2025.zip",
+   "rows": "seed",
+   "title": "Selected Food Price Watch August-September 2025"
+  },
+  "1319": {
+   "file": "Selected_Food Report_Oct25.zip",
+   "rows": "seed",
+   "title": "Selected Food Price Watch October 2025"
+  },
+  "1343": {
+   "file": "Selected_Food_Report_Nov_25.zip",
+   "rows": "seed",
+   "title": "Selected Food Price Watch November 2025"
+  },
+  "1356": {
+   "file": "Selected_Food_Report_Dec_25.zip",
+   "rows": "seed",
+   "title": "Selected Food Price Watch December 2025"
+  },
+  "1365": {
+   "file": "Selected_Food_Report_Jan26.zip",
+   "rows": "seed",
+   "title": "Selected Food Price Watch January 2026"
+  },
+  "1379": {
+   "file": "Selected_Food_Report_Feb_2026.zip",
+   "rows": "seed",
+   "title": "Selected Food Price Watch February 2026"
+  },
+  "1401": {
+   "file": "Selected_Food_Report_Mar_2026.zip",
+   "rows": "seed",
+   "title": "Selected Food Price Watch March 2026"
+  },
+  "1415": {
+   "file": "Selected_Food_Report_April_2026.zip",
+   "rows": "seed",
+   "title": "Selected Food Price Watch April 2026"
+  },
+  "1427": {
+   "file": "Selected_Food_Report_May 26.zip",
+   "rows": "seed",
+   "title": "Selected Food Price Watch May 2026"
+  }
+ }
+}
