@@ -20,6 +20,8 @@ refresh, which commits `web/data/site.json` (see the main README).
 
 ## Layout
 
-- `app/`: pages (home, `market/[slug]`, `food`, `food/[slug]`, `method`)
+- `app/`: pages (home, `market/[slug]`, `food`, `food/[slug]`, `method`, `alerts`) and `api/` (subscribe, confirm, unsubscribe, notify)
 - `components/`: price stripe, level bar, map, price chart, market detail
 - `lib/data.ts`: types and loaders for `site.json` (server only)
+- `lib/mail.ts`: email alerts: signed links, Resend contacts and sending, email content
+- `vercel.json`: the Monday cron that sends alerts

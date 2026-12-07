@@ -23,6 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/">Markets</Link>
             <Link href="/food">Foods</Link>
             <Link href="/method">How it works</Link>
+            <Link href="/alerts">Alerts</Link>
           </nav>
         </header>
         <main id="main">{children}</main>

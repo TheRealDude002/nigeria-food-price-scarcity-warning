@@ -19,7 +19,7 @@ import time
 
 import pandas as pd
 
-from fpw import has_raw, update, alerts, backtest, deflate, etl, fetch, forecast, geo, shrink, site, stress
+from fpw import has_raw, notices, update, alerts, backtest, deflate, etl, fetch, forecast, geo, shrink, site, stress
 from fpw.backtest import PROC, ROOT
 
 CPI_PROJECTED_MONTHS = 2
@@ -62,6 +62,7 @@ def main() -> None:
     if has_raw(ROOT / "data" / "raw" / "geoboundaries"):
         step("map outlines", geo.main)
     step("site data", site.main)
+    step("new early warnings for email", notices.main)
     print(f"\ndone in {(time.time() - t0) / 60:.1f} min")
 
 

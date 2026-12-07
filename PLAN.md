@@ -340,6 +340,19 @@ adjust for inflation. HFCP needs a World Bank login, so the job only warns when 
 
 ---
 
+### 5.7 Email alerts (built 7 Dec 2026)
+
+Site moved to **foodalerts.byclaystudio.com** (DNS on Cloudflare, mail on Zoho, untouched). Sign-up at
+`/alerts` lets people pick places and foods. Each Monday they get the *new* early warnings for those: foods
+at Normal or Stress whose forecast could reach Alert within 3 months, in a month not yet past. Foods already
+in Alert aren't emailed: they're on the site, but they aren't about to rise. Emails say plainly that about 1
+in 3 warnings doesn't end in an Alert.
+
+Built without a database: Resend stores contacts (properties `markets`, `foods`, `last_sent`), sign-up uses
+a signed confirmation link (3 days), unsubscribe links are signed too. Tested end to end against a mock
+Resend: confirm, filtered send (4 of 7 warnings matched), no repeat send, one-click unsubscribe,
+tampered link refused.
+
 ## 6. Tech stack
 
 - **Python 3.12:** pandas, numpy, statsmodels (OLS, ADF, SARIMA), lightgbm, scikit-learn, requests, pyarrow

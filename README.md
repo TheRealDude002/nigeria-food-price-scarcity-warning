@@ -73,6 +73,23 @@ The steps can also run one at a time: `fpw.fetch`, `fpw.etl`, `fpw.alerts`, `fpw
 - **Optional:** if Vercel ever stops deploying the bot's commits, add the project's deploy hook URL
   as a repository secret named `VERCEL_DEPLOY_HOOK`; the job calls it after pushing.
 
+## Email alerts
+
+People sign up at `/alerts` for the places and foods they care about. They get at most one email a week,
+only when a food there newly **could reach Alert** in the next 3 months while it's still Normal or Stress.
+
+- `python -m fpw.notices` (last step of the refresh) writes `web/data/alerts.json`: every current early
+  warning, and which are new since the previous refresh. Warnings for months already past are left out.
+- Subscribers are Resend contacts, so there's no database of our own. The sign-up form emails a signed
+  confirmation link and nothing is stored until it's clicked. Every email has an unsubscribe link and the
+  one-click unsubscribe header.
+- A Vercel cron job (`web/vercel.json`, Mondays 10:00 UTC, after the refresh) calls `/api/notify`. It
+  emails each subscriber the new warnings matching their choices and marks them with that alerts id, so
+  nothing is sent twice.
+- Vercel settings: `RESEND_API_KEY` (full access, set by the owner), `ALERTS_SECRET` (signs links),
+  `CRON_SECRET` (lets only the cron call `/api/notify`). Sender: `alerts@byclaystudio.com`, with the
+  domain verified in Resend.
+
 The raw downloads (~450 MB) are not in the repo. Their sources are listed in PLAN.md §3a and `data/raw/**/_sources.tsv`.
 
 ## Data credits
