@@ -62,10 +62,36 @@ def build_series(monthly: pd.DataFrame, cpi: pd.DataFrame) -> pd.DataFrame:
     df["outlier"] = df["note"].fillna("").str.contains("outlier")
     # if two rows land on one series-month (e.g. two NBS items mapped to one standard item), keep the first
     df = df.sort_values([*SERIES_COLS, "date"]).drop_duplicates([*SERIES_COLS, "date"])
+    df["outlier"] |= _batch_outliers(df)
     df["segment"], spike = _segments(df)
     df["outlier"] |= spike
     df["series_id"] = df.groupby([*SERIES_COLS, "segment"], dropna=False, sort=False).ngroup()
     return df
+
+
+def _batch_outliers(df: pd.DataFrame) -> pd.Series:
+    """Flag bad batches: one food reported at several times its price in most markets at once.
+
+    WFP reported sugar (500 g) at ~₦5,000 instead of ~₦1,100 in almost every market in
+    Jul-Sep 2026 and Oct-Nov 2024, then went back. The per-series filter misses this because
+    every market moves together. For each food and unit, take the median price across markets
+    each month (months with 3+ markets) and compare it with the median of those monthly medians
+    over the surrounding 25 months. A month more than 3x off is a bad batch, and its prices
+    within 1.5x of that month's median are flagged. Like the ETL's Hampel filter, this window
+    is centred, so it uses later months; it only decides which months are left out.
+    """
+    keys = ["source", "item", "unit_raw"]
+    lp = np.log(df["price"])
+    med = lp.groupby([df[k] for k in keys] + [df["date"]], dropna=False).agg(["median", "size"])
+    med = med[med["size"] >= 3]["median"]
+    ref = med.groupby(level=[0, 1, 2], dropna=False, group_keys=False).apply(
+        lambda x: x.rolling(25, center=True, min_periods=7).median())
+    bad = med[(med - ref).abs() > np.log(3)]
+    if bad.empty:
+        return pd.Series(False, index=df.index)
+    idx = pd.MultiIndex.from_frame(df[keys + ["date"]])
+    batch_med = pd.Series(bad.reindex(idx).to_numpy(), index=df.index)
+    return ((lp - batch_med).abs() < np.log(1.5)).fillna(False).astype(bool)
 
 
 def _segments(df: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
@@ -76,25 +102,34 @@ def _segments(df: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
     handles those); only a move that the next 3 observations confirm starts a new segment.
     An unconfirmed >4x jump is returned as a spike (outlier): the Hampel filter can miss these
     next to gaps, e.g. Potiskum milk powder ₦1,200 → ₦37,500 → (9-month gap) → ₦2,180.
-    Expects rows sorted by series, then date.
+    Rows already flagged as outliers are ignored. Expects rows sorted by series, then date.
     """
     seg = np.zeros(len(df), dtype=int)
     spike = np.zeros(len(df), dtype=bool)
     key = df.groupby(SERIES_COLS, dropna=False, sort=False).ngroup().to_numpy()
     y = df["log_real"].to_numpy()
+    flagged = df["outlier"].to_numpy() if "outlier" in df else np.zeros(len(df), dtype=bool)
     starts = np.flatnonzero(np.r_[True, key[1:] != key[:-1]])
     ends = np.r_[starts[1:], len(df)]
     for a, b in zip(starts, ends):
-        k, seg_start = 0, a
-        for i in range(a + 1, b):
-            before = np.median(y[max(seg_start, i - 3):i])   # level of the current segment
+        # months already flagged as outliers neither set the level nor start a segment
+        ok = [i for i in range(a, b) if not flagged[i]]
+        k, level = 0, [y[ok[0]]] if ok else []
+        for j, i in enumerate(ok[1:], start=1):
+            before = np.median(level[-3:])
             if abs(y[i] - before) > UNIT_JUMP:
-                after = np.median(y[i:i + 4])
-                if i + 1 < b and abs(after - before) > UNIT_JUMP:
-                    k, seg_start = k + 1, i
+                ahead = [y[q] for q in ok[j:j + 4]]
+                if len(ahead) > 1 and abs(np.median(ahead) - before) > UNIT_JUMP:
+                    k, level = k + 1, []
                 else:
                     spike[i] = True
+                    continue
+            level.append(y[i])
             seg[i] = k
+        # flagged rows take the segment of the nearest earlier usable month
+        for i in range(a + 1, b):
+            if flagged[i] or spike[i]:
+                seg[i] = seg[i - 1]
     return pd.Series(seg, index=df.index), pd.Series(spike, index=df.index)
 
 

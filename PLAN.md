@@ -1,6 +1,6 @@
 # Food Price Early Warning — Nigeria
 
-**Status:** ETL built (6 Dec 2026). Run with `PYTHONPATH=src .venv/Scripts/python -m fpw.etl`, which writes `data/processed/prices_monthly.parquet`, `prices_weekly.parquet` and `coverage.md`. Tests: `.venv/Scripts/python -m pytest`. **Alerts (M2) built the same day:** `PYTHONPATH=src .venv/Scripts/python -m fpw.alerts` writes `alps.parquet`, `alps_series.parquet`, `cpi.parquet`, `fx.parquet` and `alerts.md` (event check and current status). **Forecasting (M3/M4) built:** `python -m fpw.backtest` (≈30 min) writes `backtest.md`; `python -m fpw.forecast` writes `forecasts.md` / `forecasts.parquet` (current outlook). See §5.5a for results. The dashboard is next.
+**Status:** ETL built (6 Dec 2026). Run with `PYTHONPATH=src .venv/Scripts/python -m fpw.etl`, which writes `data/processed/prices_monthly.parquet`, `prices_weekly.parquet` and `coverage.md`. Tests: `.venv/Scripts/python -m pytest`. **Alerts (M2) built the same day:** `PYTHONPATH=src .venv/Scripts/python -m fpw.alerts` writes `alps.parquet`, `alps_series.parquet`, `cpi.parquet`, `fx.parquet` and `alerts.md` (event check and current status). **Forecasting (M3/M4) built:** `python -m fpw.backtest` (≈30 min) writes `backtest.md`; `python -m fpw.forecast` writes `forecasts.md` / `forecasts.parquet` (current outlook). See §5.5a for results. **Dashboard (M5) built 7 Dec 2026:** a Next.js app in `web/`, deployed on Vercel with root directory `web`. `python -m fpw.site` writes `web/data/site.json`. See §5.5c.
 
 **Alert method as built (changes to WFP's ALPS, each tested in `tests/test_alps.py`):**
 - Log real prices: naira ÷ NBS headline CPI, with the Nov 2009 base chained onto the 2024 base over their 2023–24 overlap. Inflation rates match NBS's published figures (34.8% y/y, Dec 2024).
@@ -281,13 +281,27 @@ Output: a point forecast plus a **prediction interval** (quantile regression at 
 - **Coverage is average, not conditional.** The 80% bands cover 94% of calm months but only 11–25% of shocks above 30%.
 - **Robust to damaged inputs.** Losing the FX/CPI data, the last-year data or the ALPS inputs costs at most 3%. A stale model trained only to 2020 loses 1–2%. Under ±5% noise in reported prices it degrades less than no change does.
 - **No leak found.** A model trained on shuffled targets scores the same as no change (6.6%).
-- **Calm-month fix applied** (`python -m fpw.shrink` → `shrink.md`). The model's forecast change is multiplied by 0.55 / 0.40 / 0.35 at h = 1 / 2 / 3. Each year's factor is fitted only on earlier years. Plain scaling was picked on 2020–22, ahead of a dead-zone threshold and a phase × band-width version.
-  - **Untouched 2023+ test:** the fixed forecast is now significantly better than no change at h = 1–2 (DM t 2.55 / 2.67 rolling, 2.66 / 3.17 frozen holdout). At h = 3 it is borderline (t 1.85 rolling, 2.98 frozen).
+- **Calm-month fix applied** (`python -m fpw.shrink` → `shrink.md`). The model's forecast change is multiplied by 0.50 / 0.40 / 0.40 at h = 1 / 2 / 3. Each year's factor is fitted only on earlier years. Plain scaling was picked on 2020–22, ahead of a dead-zone threshold and a phase × band-width version.
+  - **Untouched 2023+ test:** the fixed forecast is now significantly better than no change at all three horizons (DM t 2.61 / 2.54 / 2.14 rolling, 2.22 / 3.06 / 2.34 frozen holdout; figures after the 7 Dec outlier fixes).
   - **Size of the gain:** small, 0.1–0.3 percentage points of MAE.
   - **Calm months:** the error now matches no change at h = 1 (1.8%), against 2.0% before.
   - **Early warning:** unchanged or slightly better (F1 0.89 / 0.82 / 0.78).
   - **Over 2020–22 at h = 3:** even the fixed model is worse than no change, so the 3-month price forecast is the weakest output.
   - **Headline:** report early warning, not price accuracy.
+
+### 5.5c Dashboard as built, and the data fixes it forced (7 Dec 2026)
+
+**Stack:** Next.js (App Router), with every page prebuilt from `web/data/site.json` and hosted on Vercel (root directory `web`). There are no runtime servers or APIs, and the charts are hand-drawn SVG. Pages: home (headline sentence, level bar, market map, ranked list), market, food index, food, and how it works.
+
+**Design:** adire indigo on chalk, with alert colours leaf / millet gold / saffron / kola red, and one typeface (Atkinson Hyperlegible Next, chosen for cheap screens in sunlight). The signature element is the price stripe: 24 monthly cells, then 3 hatched forecast cells.
+
+**Data fixes found while building it:**
+- **Outliers set the level:** months already flagged as outliers no longer set the level or trigger a series split. Previously, a return to normal after WFP's bad sugar batch (about ₦5,000 per 500 g in most markets, Aug–Sep 2026) split the series. That made the outlier month look like the latest price.
+- **Forecast start:** forecasts now start from each series' latest non-outlier month.
+- **Bad batches:** each food and unit's cross-market median is compared with its median over the surrounding 25 months. A month more than 3× off is a bad batch, and matching prices in every market are flagged. This catches 204 WFP rows: sugar Oct–Nov 2024 and Jul–Sep 2026, milk powder May 2022, and fruit and vegetables in May 2021 and 2016–17.
+- **Site display:** the site never shows an outlier month as a price or a level.
+
+**Still to do:** state boundaries for the map (needs a boundary file download, pending the user's OK), and an automated monthly refresh (§5.6).
 
 ### 5.5 Dashboard (mobile-first)
 

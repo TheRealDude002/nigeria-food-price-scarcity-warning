@@ -28,8 +28,10 @@ def outlook(df: pd.DataFrame) -> pd.DataFrame:
     sp = PROC / "shrink_params.json"
     shrink = {int(k): v for k, v in json.loads(sp.read_text()).items()} if sp.exists() else {}
     newest = df.groupby("source")["date"].transform("max")
-    last = df.groupby("series_id")["date"].transform("max")
-    live = df[(df["date"] == last) & (last >= newest - pd.DateOffset(months=LIVE_MONTHS))]
+    # forecast from each series' newest usable month: never from a month flagged as an outlier
+    clean = df[~df["outlier"]]
+    last = clean.groupby("series_id")["date"].transform("max")
+    live = clean[(clean["date"] == last) & (last >= newest.loc[clean.index] - pd.DateOffset(months=LIVE_MONTHS))]
     parts = []
     for h in features.HORIZONS:
         rows = live[live[f"base_mu_{h}"].notna()]

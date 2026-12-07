@@ -102,3 +102,26 @@ def test_one_month_spike_does_not_split_but_is_flagged():
     y[15] += np.log(25)
     seg, spike = alps._segments(_series_frame(y))
     assert set(seg) == {0} and list(np.flatnonzero(spike)) == [15]
+
+
+def test_flagged_outliers_do_not_split_or_set_the_level():
+    y = np.full(30, 1.0)
+    y[20:22] += np.log(5)               # two flagged months, then back to normal
+    f = _series_frame(y)
+    f["outlier"] = False
+    f.loc[20:21, "outlier"] = True
+    seg, spike = alps._segments(f)
+    assert set(seg) == {0} and not spike.any()
+
+
+def test_bad_batch_across_markets_is_flagged():
+    dates = pd.date_range("2024-01-01", periods=24, freq="MS")
+    rows = []
+    for mk in "abcd":
+        for i, d in enumerate(dates):
+            price = 5000.0 if i in (15, 16) else 1000.0 + 10 * i
+            rows.append({"source": "wfp", "item": "Sugar", "unit_raw": "500 G", "market": mk, "date": d,
+                         "price": price})
+    df = pd.DataFrame(rows)
+    flag = alps._batch_outliers(df)
+    assert set(df.loc[flag, "date"]) == {dates[15], dates[16]} and flag.sum() == 8

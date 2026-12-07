@@ -6,45 +6,45 @@ Forecasts from each live series' newest month. *Risk of Alert* = the model's raw
 
 | source | level | h | series | from | Normal | Stress | Alert | Crisis | risk of Alert |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| fews | market | 1 | 165 | 2026-10 | 137 | 17 | 11 | 0 | 16 |
-| fews | market | 2 | 165 | 2026-10 | 135 | 22 | 8 | 0 | 16 |
-| fews | market | 3 | 165 | 2026-10 | 141 | 16 | 8 | 0 | 25 |
+| fews | market | 1 | 165 | 2026-10 | 137 | 17 | 11 | 0 | 14 |
+| fews | market | 2 | 165 | 2026-10 | 134 | 23 | 8 | 0 | 20 |
+| fews | market | 3 | 165 | 2026-10 | 141 | 16 | 8 | 0 | 29 |
 | nbs | national | 1 | 15 | 2026-05 | 13 | 2 | 0 | 0 | 1 |
-| nbs | national | 2 | 15 | 2026-05 | 13 | 2 | 0 | 0 | 1 |
-| nbs | national | 3 | 15 | 2026-05 | 13 | 2 | 0 | 0 | 1 |
-| nbs | zone | 1 | 90 | 2026-05 | 74 | 12 | 4 | 0 | 6 |
-| nbs | zone | 2 | 90 | 2026-05 | 74 | 12 | 4 | 0 | 7 |
-| nbs | zone | 3 | 90 | 2026-05 | 75 | 11 | 4 | 0 | 8 |
-| wfp | market | 1 | 268 | 2026-11 | 193 | 50 | 16 | 9 | 41 |
-| wfp | market | 2 | 268 | 2026-11 | 193 | 47 | 19 | 9 | 57 |
-| wfp | market | 3 | 268 | 2026-11 | 190 | 47 | 22 | 9 | 70 |
+| nbs | national | 2 | 15 | 2026-05 | 14 | 1 | 0 | 0 | 0 |
+| nbs | national | 3 | 15 | 2026-05 | 14 | 1 | 0 | 0 | 1 |
+| nbs | zone | 1 | 90 | 2026-05 | 76 | 11 | 3 | 0 | 5 |
+| nbs | zone | 2 | 90 | 2026-05 | 76 | 11 | 3 | 0 | 5 |
+| nbs | zone | 3 | 90 | 2026-05 | 77 | 10 | 3 | 0 | 5 |
+| wfp | market | 1 | 284 | 2026-11 | 205 | 56 | 16 | 7 | 45 |
+| wfp | market | 2 | 284 | 2026-11 | 207 | 51 | 19 | 7 | 62 |
+| wfp | market | 3 | 284 | 2026-11 | 203 | 50 | 25 | 6 | 76 |
 
 ## Highest projected scores, 3 months ahead (zones, national, markets)
 
 | where | item | now | forecast | 80% range | projected |
 | --- | --- | --- | --- | --- | --- |
-| Baga Road (wfp) | Sugar | 2026-09: ₦4,817 (Crisis) | 2026-12: ₦4,381 | ₦3,513–6,281 | Crisis |
-| Bullunkutu (wfp) | Sugar | 2026-09: ₦4,817 (Crisis) | 2026-12: ₦4,365 | ₦3,460–6,229 | Crisis |
-| Gujba (Buni Yadi) (wfp) | Onions | 2026-11: ₦1,200 (Crisis) | 2027-02: ₦1,033 | ₦353–2,003 | Crisis |
-| Abba Gamaram (wfp) | Tomatoes | 2026-11: ₦450 (Alert) | 2027-02: ₦419 | ₦214–578 | Crisis |
-| Gulani (Tettaba) (wfp) | Fish | 2026-09: ₦3,250 (Crisis) | 2026-12: ₦3,168 | ₦2,155–4,285 | Crisis |
-| Gulani (Tettaba) (wfp) | Spinach | 2026-09: ₦125 (Crisis) | 2026-12: ₦120 | ₦96–194 | Crisis |
-| Custom (wfp) | Fish | 2026-11: ₦2,500 (Alert) | 2027-02: ₦2,445 | ₦1,664–3,412 | Crisis |
-| Abba Gamaram (wfp) | Onions | 2026-11: ₦1,000 (Crisis) | 2027-02: ₦849 | ₦258–1,709 | Crisis |
-| Gujba (Buni Yadi) (wfp) | Spinach | 2026-11: ₦300 (Crisis) | 2027-02: ₦264 | ₦90–432 | Crisis |
-| Gulani (Tettaba) (wfp) | Tomatoes | 2026-09: ₦500 (Alert) | 2026-12: ₦477 | ₦280–772 | Alert |
-| Kano, Dawanau (fews) | Bread | 2026-10: ₦372 (Alert) | 2027-01: ₦369 | ₦326–450 | Alert |
-| Potiskum (wfp) | Meat (goat) | 2026-10: ₦6,500 (Alert) | 2027-01: ₦6,461 | ₦5,597–7,085 | Alert |
-| Custom (wfp) | Onions | 2026-11: ₦550 (Alert) | 2027-02: ₦490 | ₦162–848 | Alert |
-| Gulani (Tettaba) (wfp) | Watermelons | 2026-09: ₦1,750 (Alert) | 2026-12: ₦1,679 | ₦936–2,396 | Alert |
-| Ibadan, Bodija (fews) | Gasoline | 2026-10: ₦1,366 (Alert) | 2027-01: ₦1,348 | ₦1,190–1,737 | Alert |
-| North East (nbs) | tomato | 2026-05: ₦1,450 (Stress) | 2026-08: ₦1,429 | ₦1,286–1,953 | Alert |
-| Potiskum (wfp) | Meat (beef) | 2026-10: ₦6,000 (Alert) | 2027-01: ₦5,947 | ₦5,590–6,567 | Alert |
-| Custom (wfp) | Tomatoes | 2026-11: ₦250 (Normal) | 2027-02: ₦247 | ₦139–340 | Alert |
-| Kano, Dawanau (fews) | Gasoline | 2026-10: ₦1,422 (Crisis) | 2027-01: ₦1,400 | ₦1,238–1,731 | Alert |
-| Potiskum (wfp) | Fuel (petrol-gasoline) | 2026-10: ₦1,435 (Alert) | 2027-01: ₦1,413 | ₦1,168–1,984 | Alert |
-| Bayantasha (wfp) | Sorghum | 2026-11: ₦1,150 (–) | 2027-02: ₦1,129 | ₦760–1,529 | Alert |
-| Budum (wfp) | Oil (palm) | 2026-11: ₦4,375 (Crisis) | 2027-02: ₦4,210 | ₦2,938–5,513 | Alert |
-| Budum (wfp) | Fish | 2026-11: ₦2,500 (Alert) | 2027-02: ₦2,438 | ₦1,583–3,353 | Alert |
-| Bullunkutu (wfp) | Salt | 2026-11: ₦250 (Stress) | 2027-02: ₦248 | ₦184–319 | Alert |
-| Potiskum (fews) | Bread | 2026-10: ₦200 (Alert) | 2027-01: ₦198 | ₦185–236 | Alert |
+| Gujba (Buni Yadi) (wfp) | Onions | 2026-11: ₦1,200 (Crisis) | 2027-02: ₦1,013 | ₦338–2,031 | Crisis |
+| Abba Gamaram (wfp) | Tomatoes | 2026-11: ₦450 (Alert) | 2027-02: ₦417 | ₦173–583 | Crisis |
+| Gulani (Tettaba) (wfp) | Fish | 2026-09: ₦3,250 (Crisis) | 2026-12: ₦3,148 | ₦1,992–4,392 | Crisis |
+| Gulani (Tettaba) (wfp) | Spinach | 2026-09: ₦125 (Crisis) | 2026-12: ₦120 | ₦98–189 | Crisis |
+| Abba Gamaram (wfp) | Onions | 2026-11: ₦1,000 (Crisis) | 2027-02: ₦828 | ₦268–1,771 | Crisis |
+| Gujba (Buni Yadi) (wfp) | Spinach | 2026-11: ₦300 (Crisis) | 2027-02: ₦259 | ₦81–405 | Crisis |
+| Gulani (Tettaba) (wfp) | Tomatoes | 2026-09: ₦500 (Alert) | 2026-12: ₦478 | ₦253–745 | Alert |
+| Kano, Dawanau (fews) | Bread | 2026-10: ₦372 (Alert) | 2027-01: ₦369 | ₦296–444 | Alert |
+| Damassack (CBM) (wfp) | Fish | 2026-11: ₦3,500 (–) | 2027-02: ₦3,286 | ₦1,640–4,821 | Alert |
+| Potiskum (wfp) | Meat (goat) | 2026-10: ₦6,500 (Alert) | 2027-01: ₦6,433 | ₦5,813–7,328 | Alert |
+| Gulani (Tettaba) (wfp) | Watermelons | 2026-09: ₦1,750 (Alert) | 2026-12: ₦1,666 | ₦956–2,376 | Alert |
+| Ibadan, Bodija (fews) | Gasoline | 2026-10: ₦1,366 (Alert) | 2027-01: ₦1,344 | ₦1,147–1,870 | Alert |
+| Custom (wfp) | Onions | 2026-11: ₦550 (Alert) | 2027-02: ₦473 | ₦178–989 | Alert |
+| North East (nbs) | tomato | 2026-05: ₦1,450 (Stress) | 2026-08: ₦1,419 | ₦1,273–1,881 | Alert |
+| Potiskum (wfp) | Meat (beef) | 2026-10: ₦6,000 (Alert) | 2027-01: ₦5,928 | ₦5,358–6,777 | Alert |
+| Bayantasha (wfp) | Sorghum | 2026-11: ₦1,150 (–) | 2027-02: ₦1,138 | ₦692–1,526 | Alert |
+| Custom (wfp) | Tomatoes | 2026-11: ₦250 (Normal) | 2027-02: ₦246 | ₦140–349 | Alert |
+| Potiskum (wfp) | Fuel (petrol-gasoline) | 2026-10: ₦1,435 (Alert) | 2027-01: ₦1,411 | ₦1,130–2,082 | Alert |
+| Kano, Dawanau (fews) | Gasoline | 2026-10: ₦1,422 (Crisis) | 2027-01: ₦1,398 | ₦1,167–1,914 | Alert |
+| Budum (wfp) | Fish | 2026-11: ₦2,500 (Alert) | 2027-02: ₦2,441 | ₦1,725–3,506 | Alert |
+| Budum (wfp) | Oil (palm) | 2026-11: ₦4,375 (Crisis) | 2027-02: ₦4,171 | ₦3,120–5,604 | Alert |
+| Potiskum (fews) | Bread | 2026-10: ₦200 (Alert) | 2027-01: ₦198 | ₦180–241 | Alert |
+| Dandume (fews) | Gari (Yellow) | 2026-10: ₦738 (Alert) | 2027-01: ₦714 | ₦569–892 | Alert |
+| Custom (wfp) | Fish | 2026-11: ₦2,500 (Stress) | 2027-02: ₦2,445 | ₦1,602–3,731 | Alert |
+| Bullunkutu (wfp) | Salt | 2026-11: ₦250 (Stress) | 2027-02: ₦247 | ₦184–318 | Alert |

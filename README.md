@@ -3,7 +3,7 @@
 Flags food price spikes across Nigeria early: by state, geopolitical zone and market. It uses seven years and more of
 official and humanitarian price data.
 
-**Status:** data pipeline ✅ · price-spike alerts (ALPS) ✅ · forecasting + backtest ✅ · dashboard ⏳
+**Status:** data pipeline ✅ · price-spike alerts (ALPS) ✅ · forecasting + backtest ✅ · dashboard ✅ (Next.js on Vercel, in `web/`)
 
 ## What it does
 
@@ -30,9 +30,12 @@ official and humanitarian price data.
    - **Leak check:** a model trained on shuffled targets does no better than chance.
 6. **Calm-month fix** ([`shrink.md`](data/processed/shrink.md)): forecasts are pulled toward "no change" by a factor
    learned only from earlier years.
-   - **2023–26 test:** the price forecast is now significantly better than "no change" at 1–2 months ahead. The gain
-     is small, about 0.1–0.3 points of error.
-   - **3 months ahead:** the result is borderline.
+   - **2023–26 test:** the price forecast is now significantly better than "no change" at 1–3 months ahead. The gain
+     is small, about 0.1–0.4 points of error.
+
+7. **Dashboard**: a mobile-first Next.js site in [`web/`](web/README.md) shows which markets are at each level now
+   and where prices are heading, with price stripes, a market map and per-market charts. Each page is prebuilt from
+   `web/data/site.json`.
 
 The full design, data notes and decisions are in [`PLAN.md`](PLAN.md).
 
@@ -47,6 +50,7 @@ python -m fpw.alerts    # -> alps.parquet, alerts.md
 python -m fpw.backtest  # -> backtest.md (~30 min)
 python -m fpw.shrink    # -> shrink.md, shrink_params.json
 python -m fpw.forecast  # -> forecasts.md
+python -m fpw.site      # -> web/data/site.json (then: cd web && npm run dev)
 python -m fpw.stress    # -> stress.md (~10 min)
 pytest
 ```
