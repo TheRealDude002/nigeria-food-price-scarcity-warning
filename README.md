@@ -43,18 +43,30 @@ The full design, data notes and decisions are in [`PLAN.md`](PLAN.md).
 
 ```
 python -m venv .venv && .venv\Scripts\activate
-pip install pandas pyarrow openpyxl numpy statsmodels lightgbm pytest
+pip install -r requirements.txt
 set PYTHONPATH=src
-python -m fpw.etl       # raw downloads -> data/processed/prices_monthly.parquet
-python -m fpw.alerts    # -> alps.parquet, alerts.md
-python -m fpw.backtest  # -> backtest.md (~30 min)
-python -m fpw.shrink    # -> shrink.md, shrink_params.json
-python -m fpw.forecast  # -> forecasts.md
-python -m fpw.geo       # -> web/data/nigeria-states.json (map outlines)
-python -m fpw.site      # -> web/data/site.json (then: cd web && npm run dev)
-python -m fpw.stress    # -> stress.md (~10 min)
+python -m fpw.refresh          # download WFP + FEWS NET, rebuild, alerts, forecasts, site data
+python -m fpw.refresh --full   # also rerun backtest, calm-month fix and stress tests (~30 min)
 pytest
 ```
+
+The steps can also run one at a time: `fpw.fetch`, `fpw.etl`, `fpw.alerts`, `fpw.backtest`,
+`fpw.shrink`, `fpw.stress`, `fpw.forecast`, `fpw.geo`, `fpw.site`. Then `cd web && npm run dev`.
+
+## Automatic refresh
+
+- **Weekly** (Mondays 06:00 UTC), GitHub Actions (`.github/workflows/refresh.yml`) runs the tests,
+  then `python -m fpw.refresh`. If `web/data/site.json` changed, it commits the new data and pushes;
+  Vercel redeploys the site from that push. It can also be started by hand from the Actions tab,
+  with a "full" box for the quarterly backtest rerun.
+- **What it downloads:** WFP prices (HDX) and FEWS NET prices (open API). No keys needed.
+- **What it doesn't:** NBS food prices, NBS CPI, the World Bank HFCP survey and the Lagos tracker
+  have no stable download link, so they're frozen in `data/snapshot/` (about 2 MB).
+- **When NBS publishes new CPI or food prices:** put the file in `data/raw/` as before, run
+  `python -m fpw.snapshot`, commit `data/snapshot/` and push. If CPI falls more than 2 months behind
+  the newest prices, the weekly job fails on purpose (GitHub emails you) and says this.
+- **Optional:** if Vercel ever stops deploying the bot's commits, add the project's deploy hook URL
+  as a repository secret named `VERCEL_DEPLOY_HOOK`; the job calls it after pushing.
 
 The raw downloads (~450 MB) are not in the repo. Their sources are listed in PLAN.md §3a and `data/raw/**/_sources.tsv`.
 

@@ -315,9 +315,20 @@ A static site built from JSON files, so hosting is free and it loads fast on a 3
 - **Method page:** a short explanation of ALPS, data sources with dates, CC BY-IGO credit to WFP, and the honest coverage notes from §3.
 - Each page shows "data as of <month>" so stale data is obvious.
 
-### 5.6 Automation
+### 5.6 Automation (built 7 Dec 2026)
 
-A **GitHub Actions** job (scheduled monthly, plus manual runs) does: ingest → if the data changed, run the pipeline → commit new JSON → publish to **GitHub Pages**. Models are retrained monthly (they're small, so it takes minutes on a free runner). If HDX hasn't updated, nothing changes.
+Hosting moved from GitHub Pages to **Vercel** (project `nigeria-food-price-warning`, root directory `web`,
+connected to this repo, so every push to `main` deploys).
+
+A **GitHub Actions** job runs weekly (Mondays 06:00 UTC) and on demand: tests → `python -m fpw.refresh`
+(download WFP and FEWS NET → ETL → CPI check → alerts → forecasts → site data) → commit `web/data/site.json`
+and the reports only if the site data changed → push → Vercel redeploys. A manual "full" run also reruns
+the backtest, calm-month fix and stress tests (do this quarterly). The forecast model refits on every run.
+
+The runner has no raw data, so the four manual sources (NBS food prices, NBS CPI, HFCP, Lagos) are frozen
+into `data/snapshot/` by `python -m fpw.snapshot` and read from there when `data/raw/` is missing. CPI is
+projected at most 2 months past its latest release; if WFP/FEWS run further ahead, the job stops with a
+message to refresh the CPI snapshot, rather than publish prices it can't adjust for inflation.
 
 ---
 

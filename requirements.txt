@@ -1,0 +1,8 @@
+# pipeline dependencies (pinned to the versions the results were produced with)
+lightgbm==4.7.0
+numpy==2.5.0
+openpyxl==3.1.5
+pandas==3.0.3
+pyarrow==26.0.1
+xlrd==2.0.2
+pytest==9.2.0

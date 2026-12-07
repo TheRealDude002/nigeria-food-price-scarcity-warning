@@ -14,9 +14,9 @@ npm run build    # production build
 
 ## Deploy on Vercel
 
-1. Import the GitHub repo in Vercel.
-2. Set **Root Directory** to `web`. The Next.js preset and default build command work as they are.
-3. Each push to `main` redeploys. To publish new data, rerun the pipeline, then commit `web/data/site.json`.
+The Vercel project `nigeria-food-price-warning` is connected to this repo with **Root Directory** `web`
+and the Next.js preset, so each push to `main` redeploys. New data arrives from the weekly GitHub Actions
+refresh, which commits `web/data/site.json` (see the main README).
 
 ## Layout
 

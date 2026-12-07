@@ -175,7 +175,8 @@ def build(raw: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, pd.DataFrame, dic
     nbs_m, link = nbs(raw["nbs"])
     lagos_m, lagos_w = lagos(raw["lagos"])
     fews_m, fews_w = fews(raw["fews"])
-    monthly = pd.concat([nbs_m, hfcp(raw["hfcp"]), lagos_m, fews_m, wfp(raw["wfp"])], ignore_index=True)
+    hfcp_m = hfcp(raw["hfcp"]) if "hfcp" in raw else raw["hfcp_monthly"]   # snapshot is pre-aggregated
+    monthly = pd.concat([nbs_m, hfcp_m, lagos_m, fews_m, wfp(raw["wfp"])], ignore_index=True)
     monthly["zone"] = monthly["zone"].map(lambda z: norm_zone(z) or z)
     monthly = flag_outliers(monthly)
     weekly = pd.concat([lagos_w, fews_w.rename(columns={"week_date": "date"})], ignore_index=True)
