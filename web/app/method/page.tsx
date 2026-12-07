@@ -66,6 +66,7 @@ export default function MethodPage() {
         <li>WFP VAM market prices for Borno and Yobe, to {month(site.asOf.wfp, true)}. CC BY-IGO.</li>
         <li>FEWS NET market prices, to {month(site.asOf.fews, true)}. Market locations are approximate.</li>
         <li>Inflation: NBS headline CPI.</li>
+        <li>State boundaries: geoBoundaries (CC BY 4.0), from GRID3 data.</li>
       </ul>
       <p className="muted small">Site data built {site.built}. Code and full test results: the project&apos;s GitHub repository.</p>
     </article>

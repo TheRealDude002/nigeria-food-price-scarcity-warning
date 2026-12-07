@@ -50,6 +50,7 @@ python -m fpw.alerts    # -> alps.parquet, alerts.md
 python -m fpw.backtest  # -> backtest.md (~30 min)
 python -m fpw.shrink    # -> shrink.md, shrink_params.json
 python -m fpw.forecast  # -> forecasts.md
+python -m fpw.geo       # -> web/data/nigeria-states.json (map outlines)
 python -m fpw.site      # -> web/data/site.json (then: cd web && npm run dev)
 python -m fpw.stress    # -> stress.md (~10 min)
 pytest

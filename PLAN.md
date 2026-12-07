@@ -301,7 +301,9 @@ Output: a point forecast plus a **prediction interval** (quantile regression at 
 - **Bad batches:** each food and unit's cross-market median is compared with its median over the surrounding 25 months. A month more than 3× off is a bad batch, and matching prices in every market are flagged. This catches 204 WFP rows: sugar Oct–Nov 2024 and Jul–Sep 2026, milk powder May 2022, and fruit and vegetables in May 2021 and 2016–17.
 - **Site display:** the site never shows an outlier month as a price or a level.
 
-**Still to do:** state boundaries for the map (needs a boundary file download, pending the user's OK), and an automated monthly refresh (§5.6).
+**Map:** state outlines come from geoBoundaries NGA ADM1 (CC BY 4.0, from GRID3), simplified by `python -m fpw.geo` to 37 KB (`web/data/nigeria-states.json`).
+
+**Still to do:** an automated monthly refresh (§5.6).
 
 ### 5.5 Dashboard (mobile-first)
 

@@ -92,7 +92,9 @@ main { padding-bottom: 3rem; }
 /* Map */
 .map { margin: 1.5rem 0 0; background: var(--panel); border-radius: 0.75rem; padding: 0.75rem 0.75rem 0.6rem; }
 .map svg { width: 100%; height: auto; display: block; }
-.map-zone { fill: var(--ink); opacity: 0.32; font-size: 11px; font-weight: 700; }
+.map-state { fill: var(--chalk); stroke: #C3CAD6; stroke-width: 0.7; stroke-linejoin: round; }
+.map-state.is-tracked { fill: #DCE2EC; }
+.map-label { fill: var(--ink); opacity: 0.55; font-size: 8.5px; font-weight: 700; pointer-events: none; }
 .map-dot circle { stroke: var(--chalk); stroke-width: 2; }
 .map-dot:hover circle, .map-dot:focus-visible circle { stroke: var(--ink); }
 .map-count { fill: #fff; font-size: 10px; font-weight: 800; pointer-events: none; }
