@@ -261,6 +261,11 @@
    "file": "2026-11-11_Price-Tracker-2026-updated.xlsx-Nov.xlsx",
    "rows": "seed"
   },
+  "https://lagosagric.com/wp-content/uploads/2026/12/December-2026-New-Price-Tracker.xlsx": {
+   "added": "2026-12-14",
+   "file": "2026-12-08_December-2026-New-Price-Tracker.xlsx",
+   "rows": 1655
+  },
   "https://lagosagric.com/wp-content/uploads/2026/12/New-Price-Tracker-1.xlsx": {
    "file": "2026-12-03_New-Price-Tracker-1.xlsx",
    "rows": "seed"
